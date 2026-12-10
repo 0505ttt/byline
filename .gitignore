@@ -1,0 +1,26 @@
+# Dependencies & build artifacts
+node_modules/
+.next/
+out/
+
+# Local SQLite database & uploaded media
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# Environment secrets (allow .env.example only)
+.env
+.env.*
+!.env.example
+
+# Test & diagnostic artifacts
+test-results/
+playwright-report/
+*.log
+tmp/
+
+# OS & TypeScript caches
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts

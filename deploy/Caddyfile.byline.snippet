@@ -1,0 +1,25 @@
+# Isolated Caddy 2.6.2 subdomain block for Byline
+# Compatible with Cloudflare Full (strict) + origin firewall (nftables / ufw, no direct public port exposure)
+# Replace `byline.example.com` with your actual subdomain before importing into /etc/caddy/Caddyfile
+
+byline.example.com {
+    # Enforce 12MB upload cap (matches /api/upload 10MB image ceiling + multipart overhead)
+    request_body {
+        max_size 12MB
+    }
+
+    encode zstd gzip
+
+    header {
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        -Server
+    }
+
+    # Loopback-only upstream managed by byline.service (systemd)
+    reverse_proxy 127.0.0.1:3180 {
+        header_up Host {host}
+        header_up X-Forwarded-Proto {scheme}
+        header_up X-Forwarded-Host {host}
+    }
+}

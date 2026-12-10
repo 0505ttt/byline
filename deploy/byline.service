@@ -1,0 +1,45 @@
+[Unit]
+Description=Byline — Interactive Magazine Web Story Engine (Next.js Standalone)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=byline
+Group=byline
+WorkingDirectory=/opt/byline/current
+ExecStart=/usr/bin/node /opt/byline/current/server.js
+
+# Strictly bind loopback only (proxied by Caddy behind Cloudflare Full strict & origin firewall)
+Environment=NODE_ENV=production
+Environment=HOSTNAME=127.0.0.1
+Environment=PORT=3180
+Environment=BYLINE_DATA_DIR=/var/lib/byline
+Environment=BYLINE_BASE_URL=https://byline.example.com
+# Production safety ceilings (uploads quota in MB, draft TTL in days, per-IP write rate limit)
+Environment=BYLINE_MAX_UPLOADS_MB=2048
+Environment=BYLINE_DRAFT_TTL_DAYS=7
+# Optional: set BYLINE_AGENT_API_KEY in an EnvironmentFile=/etc/byline/byline.env (chmod 600)
+# to enforce Bearer auth on /api/agent/* and external Agent POST /api/stories requests.
+# EnvironmentFile=-/etc/byline/byline.env
+
+# Hard resource caps so Byline never impacts co-hosted production workloads
+MemoryHigh=384M
+MemoryMax=512M
+CPUQuota=80%
+TasksMax=64
+
+# Filesystem & privilege hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+ReadWritePaths=/var/lib/byline
+
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
